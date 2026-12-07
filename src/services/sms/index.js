@@ -1,9 +1,15 @@
 // eslint-disable-next-line no-control-regex
 const isUnicode = text => /[^\u0000-\u00ff|^€\[\]~\\]/.test(text);
 
+// Normalize common copy/paste punctuation before choosing the SMS encoding.
+const normalizeSmsText = text => String(text)
+  .replace(/[\u2018\u2019\u201A\u201B\u02BC\uFF07]/g, "'")
+  .replace(/\u2026/g, '...');
+
 const sendSms = (from, to, text, apiKey, apiSecret, apiUrl, campaignName, axios) => {
   // Determine proper type to send as
-  const type = isUnicode(text) ? 'unicode' : 'text';
+  const normalizedText = normalizeSmsText(text);
+  const type = isUnicode(normalizedText) ? 'unicode' : 'text';
 
   // Constructing the API Request Body
   const body = {
@@ -11,7 +17,7 @@ const sendSms = (from, to, text, apiKey, apiSecret, apiUrl, campaignName, axios)
     api_secret: apiSecret,
     from,
     to,
-    text,
+    text: normalizedText,
     type,
     'client-ref': campaignName,
   };
